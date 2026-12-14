@@ -10,6 +10,27 @@
 
 namespace {
 
+std::optional<std::string_view> matchBadEscape(std::string_view s) {
+    if (s.empty() || s[0] != '"') { return std::nullopt; }
+
+    size_t i = 1;
+    while (i < s.size() && s[i] != '"' && s[i] != '\n') {
+        if (s[i] == '\\') {
+            if (i+1 >= s.size()) { return std::nullopt; }
+            
+            char next = s[i+1];
+            if (next == 'n' || next == 't' || next == '\\' || next == '"') {
+                i += 2;
+                continue;
+            }
+            return s.substr(0, i+1);
+        }
+        i++;
+    }
+    return std::nullopt;
+}
+
+
 template <size_t N>
 struct FixedString {
     char buf[N];
@@ -59,6 +80,7 @@ const std::unordered_map<std::string_view, TokenType> KEYWORDS = {
     {"String",   TokenType::STRING},
     {"cast",     TokenType::CAST},
     {"struct",   TokenType::STRUCT},
+    {"Void",     TokenType::VOID},
 };
 
 constexpr LexerRule RULES[] = {
@@ -67,8 +89,9 @@ constexpr LexerRule RULES[] = {
     { TokenType::SINGLE_COMM, matchPattern<R"(//[^\n]*)">                                          },
     { TokenType::MULTI_COMM,  matchPattern<R"(/\*[\s\S]*?\*/)">                                    },
     { TokenType::ERROR,       matchPattern<R"(/\*[\s\S]*)">,     "Unterminated multi-line comment" },
-    { TokenType::STR,         matchPattern<R"("([^"\\]|\\.)*")">                                   },
-    { TokenType::STR,         matchPattern<R"('([^'\\]|\\.)*')">                                   },
+    { TokenType::STR,         matchPattern<R"("([^"\\\n]|\\[nt\\"])*")">                           },
+    { TokenType::ERROR,       matchBadEscape,                    "Invalid escape sequence"         },
+    { TokenType::ERROR,       matchPattern<R"("[\s\S]*)">,       "Unterminated string literal"     },
 
     // number and ident
     { TokenType::INT,         matchPattern<R"(0|[1-9]\d*)">   },

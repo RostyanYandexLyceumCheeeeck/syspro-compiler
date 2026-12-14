@@ -14,7 +14,7 @@
     X(FALSE)  X(DEF)      X(EXTERN)         \
     X(INT8)   X(INT16)    X(INT32)          \
     X(INT64)  X(BOOL)     X(STRING)         \
-    X(CAST)   X(STRUCT)                     \
+    X(CAST)   X(STRUCT)   X(VOID)           \
                                             \
     /* space, error, string and comments */ \
     X(SPACE) X(ERROR) X(STR)                \
