@@ -1,0 +1,18 @@
+def bar() {
+    return 42;
+}
+
+extern def println_int(x);
+
+def baz(y) {
+    return y;
+}
+
+extern def putchar(x);
+
+def main() {
+    putchar(66);
+    putchar(10);
+    println_int(baz(42));
+    return 0;
+}

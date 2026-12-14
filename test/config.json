@@ -16,7 +16,7 @@
       "cmd": ["{root}/src/parser/run_parser.sh", "{root}", "{grammar}", "{tokens_out}", "{ast_out}", "{input}"],
       "out": "{ast_out}",
       "preprocess": [
-        {"type": "json", "keep": ["kind", "line", "column"]}
+        {"type": "json", "keep": ["kind", "line", "column", "elems"]}
       ]
     },
     "llvm": {

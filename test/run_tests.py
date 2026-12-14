@@ -365,12 +365,10 @@ def discover_tests(test_root, grammar, stage_filter, name_filter, skip_dir=None,
         for stage in meta.get("stages", []):
             found_stages.add(stage)
 
-        # Backward compat: if meta.json lists "compiler" in stages but not
-        # "run", auto-add "run" (the old "compiler" stage covered both
-        # compilation and execution; new scheme splits them).
+        # Run tests must be explicitly listed in meta["stages"] (possibly
+        # with a stdout golden). Tests listing only "compiler" (e.g. expected
+        # link failures) must not gain an auto-added, always-failing run stage.
         meta_stages = meta.get("stages", [])
-        if "compiler" in meta_stages and "run" not in meta_stages:
-            found_stages.add("run")
 
         # If the test has an explicit non-zero exit contract but no golden
         # and no stages list, run for all configurable stages (user can filter
@@ -379,7 +377,7 @@ def discover_tests(test_root, grammar, stage_filter, name_filter, skip_dir=None,
             spec = False
             for stage in STAGE_GOLDEN_DEFAULT:
                 s = exit_spec(meta, stage=stage)
-                if s == "nonzero" or (isinstance(s, int) and s != 0):
+                if s == "nonzero" or isinstance(s, int):
                     spec = s
                     break
             if spec:
@@ -730,7 +728,7 @@ def no_golden_result(result, meta, is_fuzz, stage=None):
     if is_fuzz:
         return result  # fuzz exit contract met; nothing to compare
     spec = exit_spec(meta, stage=stage)
-    if spec == "nonzero" or (isinstance(spec, int) and spec != 0):
+    if spec == "nonzero" or isinstance(spec, int):
         return result  # exit-only negative test
     result.status = "SKIP"
     result.lines.append("no golden file; nothing to compare")
@@ -1125,7 +1123,7 @@ def list_compatibility_matrix(config, test_root, name_filter, stage_filter):
         if not found_stages:
             for stage in STAGE_GOLDEN_DEFAULT:
                 s = exit_spec(meta, stage=stage)
-                if s == "nonzero" or (isinstance(s, int) and s != 0):
+                if s == "nonzero" or isinstance(s, int):
                     found_stages.add(stage)
                     break
         if not found_stages:
