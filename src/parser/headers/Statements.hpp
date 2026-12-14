@@ -24,11 +24,12 @@ public:
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
 
-        res["kind"] = "Return";
-        res["value"] = expr_ ? expr_->toJson() : nullptr;
         res["line"] = line_;
         res["column"] = column_;
-        
+        res["kind"] = "Return";
+        res["elems"] = nlohmann::ordered_json::array();
+
+        if (expr_) { res["elems"].push_back(expr_->toJson()); }
         return res;
     }
 };
@@ -36,12 +37,12 @@ public:
 
 class DeclStmt : public Statement {
     bool isMutable_; // true = var, false = val
-    std::string name_;
+    IdentPtr name_;
     ExprPtr init_;
 
 public:
     DeclStmt(bool isMutable, 
-             std::string name, 
+             IdentPtr name, 
              ExprPtr init, 
              size_t line, 
              size_t column): Statement(line, column),
@@ -50,48 +51,58 @@ public:
                              init_(std::move(init)) {}
 
     bool isMutable() const { return isMutable_; }
-    const std::string& getName() const { return name_; }
+    const IdentifierExpr* getNameNode() const { return name_.get(); }
+    const std::string& getName() const {
+        static const std::string empty;
+        return name_ ? name_->getName() : empty;
+    }
     const Expression* getInit() const { return init_.get(); }
 
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
         
-        res["kind"] = "Declare";
-        res["mut"] = isMutable_ ? "var" : "val";
-        res["name"] = name_;
-        res["init"] = init_ ? init_->toJson() : nullptr;
         res["line"] = line_;
         res["column"] = column_;
-        
+        res["kind"] = "Declare";
+        res["mut"] = isMutable_ ? "var" : "val";
+        res["elems"] = nlohmann::ordered_json::array();
+
+        if (name_) { res["elems"].push_back(name_->toJson()); }
+        if (init_) { res["elems"].push_back(init_->toJson()); }
         return res;
     }
 };
 
 
 class AssignStmt : public Statement {
-    std::string name_;
+    IdentPtr name_;
     ExprPtr value_;
 
 public:
-    AssignStmt(std::string name, 
+    AssignStmt(IdentPtr name, 
                ExprPtr value, 
                size_t line, 
                size_t column): Statement(line, column),
                                name_(std::move(name)),
                                value_(std::move(value)) {}
 
-    const std::string& getName() const { return name_; }
+    const IdentifierExpr* getNameNode() const { return name_.get(); }
+    const std::string& getName() const {
+        static const std::string empty;
+        return name_ ? name_->getName() : empty;
+    }
     const Expression* getValue() const { return value_.get(); }
 
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
         
-        res["kind"] = "Assign";
-        res["name"] = name_;
-        res["value"] = value_ ? value_->toJson() : nullptr;
         res["line"] = line_;
         res["column"] = column_;
-        
+        res["kind"] = "Assign";
+        res["elems"] = nlohmann::ordered_json::array();
+
+        if (name_) { res["elems"].push_back(name_->toJson()); }
+        if (value_) { res["elems"].push_back(value_->toJson()); }
         return res;
     }
 };
@@ -106,14 +117,8 @@ public:
     const Expression* getExpr() const { return expr_.get(); }
 
     nlohmann::ordered_json toJson() const override {
-        nlohmann::ordered_json res;
-        
-        res["kind"] = "ExprStmt";
-        res["value"] = expr_ ? expr_->toJson() : nullptr;
-        res["line"] = line_;
-        res["column"] = column_;
-        
-        return res;
+        if (expr_) { return expr_->toJson(); }
+        return nlohmann::ordered_json::object();
     }
 };
 
@@ -132,13 +137,13 @@ public:
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
   
-        res["kind"] = "Block";
-        res["body"] = nlohmann::ordered_json::array();
         res["line"] = line_;
         res["column"] = column_;
-  
+        res["kind"] = "Block";
+        res["elems"] = nlohmann::ordered_json::array();
+
         for (const auto& stmt : statements_) {
-            if (stmt) { res["body"].push_back(stmt->toJson()); }
+            if (stmt) { res["elems"].push_back(stmt->toJson()); }
         }
         return res;
     }
@@ -167,13 +172,14 @@ public:
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
         
-        res["kind"] = "If";
-        res["cond"] = condition_ ? condition_->toJson() : nullptr;
-        res["then"] = thenBranch_ ? thenBranch_->toJson() : nullptr;
-        res["else"] = elseBranch_ ? elseBranch_->toJson() : nullptr;
         res["line"] = line_;
         res["column"] = column_;
-        
+        res["kind"] = "If";
+        res["elems"] = nlohmann::ordered_json::array();
+
+        if (condition_) { res["elems"].push_back(condition_->toJson()); }
+        if (thenBranch_) { res["elems"].push_back(thenBranch_->toJson()); }
+        if (elseBranch_) { res["elems"].push_back(elseBranch_->toJson()); }
         return res;
     }
 };
@@ -197,12 +203,13 @@ public:
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
 
-        res["kind"] = "While";
-        res["cond"] = condition_ ? condition_->toJson() : nullptr;
-        res["body"] = body_ ? body_->toJson() : nullptr;
         res["line"] = line_;
         res["column"] = column_;
+        res["kind"] = "While";
+        res["elems"] = nlohmann::ordered_json::array();
 
+        if (condition_) { res["elems"].push_back(condition_->toJson()); }
+        if (body_) { res["elems"].push_back(body_->toJson()); }
         return res;
     }
 };
@@ -215,9 +222,10 @@ public:
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
         
-        res["kind"] = "Break";
         res["line"] = line_;
         res["column"] = column_;
+        res["kind"] = "Break";
+        res["elems"] = nlohmann::ordered_json::array();
         
         return res;
     }
@@ -231,9 +239,10 @@ public:
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
         
-        res["kind"] = "Continue";
         res["line"] = line_;
         res["column"] = column_;
+        res["kind"] = "Continue";
+        res["elems"] = nlohmann::ordered_json::array();
         
         return res;
     }
@@ -247,9 +256,10 @@ public:
     nlohmann::ordered_json toJson() const override {
         nlohmann::ordered_json res;
         
-        res["kind"] = "ErrorStmt";
         res["line"] = line_;
         res["column"] = column_;
+        res["kind"] = "Error";
+        res["elems"] = nlohmann::ordered_json::array();
         
         return res;
     }

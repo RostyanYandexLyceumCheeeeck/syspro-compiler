@@ -4,6 +4,7 @@
 #include <vector>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 
 #include <Token.hpp>
 #include <DeclarationsUp.hpp>
@@ -14,7 +15,9 @@ class Parser {
     size_t pos_ = 0;
     bool hasError_ = false;
     std::string grammar_;
-
+    int loopDepth_ = 0;
+    std::vector<std::unordered_map<std::string, bool>> scopes_;
+    
     // navigation on stream tokens 
     const Token& peek(size_t offset = 0) const;
     const Token& advance();

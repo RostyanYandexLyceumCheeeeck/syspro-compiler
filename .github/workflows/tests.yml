@@ -28,11 +28,15 @@ jobs:
 
       - name: Build your compiler
         run: |
-          cmake -S src/lexer -B build
+          cmake -S src -B build
           cmake --build build
 
       - name: Run tests for grammar Lexer ${{ matrix.grammar }}
         run: python3 test/run_tests.py test --stage lexer --grammar ${{ matrix.grammar }} --no-build
-      
+
+      - name: Run tests for grammar Parser ${{ matrix.grammar }}
+        if: matrix.grammar <= 3
+        run: python3 test/run_tests.py test --stage parser --grammar ${{ matrix.grammar }} --no-build
+
       # - name: Run tests for grammar ${{ matrix.grammar }}
       #   run: python3 test/run_tests.py test --grammar ${{ matrix.grammar }} --no-build
