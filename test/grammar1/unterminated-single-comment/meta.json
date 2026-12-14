@@ -6,5 +6,8 @@
   ],
   "stages": [
     "lexer"
-  ]
+  ],
+  "exit": {
+    "lexer": 0
+  }
 }
