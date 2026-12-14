@@ -4,6 +4,30 @@
 
 #include <Parser.hpp>
 
+namespace {
+
+bool endsWithReturn(const AstNode* node) {
+    if (!node) { return false; }
+    if (dynamic_cast<const ReturnStmt*>(node)) { return true; }
+
+    const auto* block = dynamic_cast<const BlockStmt*>(node);
+    if (block) {
+        const auto& stmts = block->getStatements();
+        return !stmts.empty() && endsWithReturn(stmts.back().get());
+    }
+
+    const auto* ifStmt = dynamic_cast<const IfStmt*>(node);
+    if (ifStmt) {
+        return ifStmt->getElseBranch() &&
+               endsWithReturn(ifStmt->getThenBranch()) &&
+               endsWithReturn(ifStmt->getElseBranch());
+    }
+
+    return false;
+}
+
+} // namespace
+
 
 Parser::Parser(const std::vector<Token>& rawTokens, std::string grammar): grammar_(std::move(grammar)) {
     tokens_.reserve(rawTokens.size());
@@ -119,6 +143,9 @@ std::unique_ptr<Program> Parser::parseProgram() {
     std::vector<AstNodePtr> body;
     bool hasMain = false;
 
+    scopes_.clear();
+    scopes_.emplace_back();
+
     while (!isAtEnd()) {
         size_t startPos = pos_;
 
@@ -144,6 +171,7 @@ std::unique_ptr<Program> Parser::parseProgram() {
         if (pos_ == startPos && !isAtEnd()) { advance(); }
     }
 
+    scopes_.pop_back();
     const Token& eofTok = peek();
 
     if (grammar_ >= "3") {
@@ -153,10 +181,13 @@ std::unique_ptr<Program> Parser::parseProgram() {
 
     } else if (body.empty()) {
         reportError(eofTok, "Program must contain at least one statement before EOF");
+
+    } else if (!endsWithReturn(body.back().get())) {
+        reportError(eofTok, "Last statement must be a 'return' statement");
     }
 
-    size_t progCol = 1;
-    size_t progLine = body.empty() ? eofTok.getLine() : body.back()->getLine();
+    size_t progLine = tokens_.empty() ? 1 : tokens_.front().getLine();
+    size_t progCol = tokens_.empty() ? 1 : tokens_.front().getColumn();
 
     return std::make_unique<Program>(std::move(body), progLine, progCol);
 }
@@ -188,7 +219,7 @@ bool Parser::parseParamList(std::vector<IdentPtr>& params) {
 
 // externDeclaration ::= "extern" "def" IDENT "(" [ paramList ] ")" ";"
 ExternPtr Parser::parseExternDeclaration() {
-    advance(); // extern
+    const Token& extTok = advance(); // extern
 
     if (!consume(TokenType::DEF, "Expected 'def' after 'extern'")) {
         synchronize();
@@ -213,14 +244,18 @@ ExternPtr Parser::parseExternDeclaration() {
         return nullptr;
     }
 
+    auto nameNode = std::make_unique<IdentifierExpr>(
+        nameTok->getValue(), nameTok->getLine(), nameTok->getColumn()
+    );
+
     return std::make_unique<ExternDecl>(
-        nameTok->getValue(), std::move(params), semiTok->getLine(), semiTok->getColumn()
+        std::move(nameNode), std::move(params), extTok.getLine(), extTok.getColumn()
     );
 }
 
 // funcDeclaration ::= "def" IDENT "(" [ paramList ] ")" block
 FuncPtr Parser::parseFuncDeclaration() {
-    advance(); // def
+    const Token& defTok = advance(); // def
 
     const Token* nameTok = consume(TokenType::IDENT, "Expected function name after 'def'");
     if (!nameTok || !consume(TokenType::LPAREN, "Expected '(' after function name")) {
@@ -246,12 +281,24 @@ FuncPtr Parser::parseFuncDeclaration() {
         return nullptr;
     }
 
+    scopes_.emplace_back();
+    for (const auto& p : params) {
+        if (p) { scopes_.back()[p->getName()] = true; }
+    }
+    
     auto body = parseBlock();
-    size_t endLine = body ? body->getLine() : nameTok->getLine();
-    size_t endCol = body ? body->getColumn() : nameTok->getColumn();
+    scopes_.pop_back();
+
+    if (grammar_ == "3" && body && body->getStatements().empty()) {
+        reportError(defTok, "Function body cannot be empty in grammar 3");
+    }
+
+    auto nameNode = std::make_unique<IdentifierExpr>(
+        nameTok->getValue(), nameTok->getLine(), nameTok->getColumn()
+    );
 
     return std::make_unique<FuncDecl>(
-        nameTok->getValue(), std::move(params), std::move(body), endLine, endCol
+        std::move(nameNode), std::move(params), std::move(body), defTok.getLine(), defTok.getColumn()
     );
 }
 
@@ -288,17 +335,16 @@ StmtPtr Parser::parseReturnStatement() {
 
     ExprPtr expr = parseExpression();
     if (!expr) {
+        const Token& errTok = peek();
+        expr = std::make_unique<ErrorExpr>(errTok.getLine(), errTok.getColumn());
+        
         synchronize();
-        return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
+        return std::make_unique<ReturnStmt>(std::move(expr), kw.getLine(), kw.getColumn());
     }
     
-    const Token* semiTok = consume(TokenType::SEMI, "Expected ';' after return statement");
-    if (!semiTok) {
-        synchronize();
-        return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
-    }
+    consume(TokenType::SEMI, "Expected ';' after return statement");
 
-    return std::make_unique<ReturnStmt>(std::move(expr), semiTok->getLine(), semiTok->getColumn());
+    return std::make_unique<ReturnStmt>(std::move(expr), kw.getLine(), kw.getColumn());
 }
 
 
@@ -312,26 +358,44 @@ StmtPtr Parser::parseDeclarationStatement() {
         return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
     }
 
+    bool isMutable = (kw.getType() == TokenType::VAR);
+    if (!scopes_.empty()) {
+        if (scopes_.back().count(ident->getValue())) {
+            reportError(*ident, "Variable redefinition in the same scope");
+        } else {
+            scopes_.back()[ident->getValue()] = isMutable;
+        }
+    }
+
+    auto nameNode = std::make_unique<IdentifierExpr>(
+        ident->getValue(), ident->getLine(), ident->getColumn()
+    );
+
     if (!consume(TokenType::ASSIGN, "Expected '=' after identifier in declaration")) {
+        const Token& errTok = peek();
+        ExprPtr init = std::make_unique<ErrorExpr>(errTok.getLine(), errTok.getColumn());
+        
         synchronize();
-        return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
+        return std::make_unique<DeclStmt>(
+            isMutable, std::move(nameNode), std::move(init), kw.getLine(), kw.getColumn()
+        );
     }
 
     ExprPtr init = parseExpression();
     if (!init) {
+        const Token& errTok = peek();
+        init = std::make_unique<ErrorExpr>(errTok.getLine(), errTok.getColumn());
+        
         synchronize();
-        return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
+        return std::make_unique<DeclStmt>(
+            isMutable, std::move(nameNode), std::move(init), kw.getLine(), kw.getColumn()
+        );
     }
     
-    const Token* semiTok = consume(TokenType::SEMI, "Expected ';' after declaration");
-    if (!semiTok) {
-        synchronize();
-        return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
-    }
+    consume(TokenType::SEMI, "Expected ';' after declaration");
 
-    bool isMutable = (kw.getType() == TokenType::VAR);
     return std::make_unique<DeclStmt>(
-        isMutable, ident->getValue(), std::move(init), semiTok->getLine(), semiTok->getColumn()
+        isMutable, std::move(nameNode), std::move(init), kw.getLine(), kw.getColumn()
     );
 }
 
@@ -339,22 +403,42 @@ StmtPtr Parser::parseDeclarationStatement() {
 // assignmentStatement ::= IDENT "=" expression ";"
 StmtPtr Parser::parseAssignmentStatement() {
     const Token& ident = advance(); // IDENT
-    advance();                      // =
+    const Token& eqTok = advance(); // =
+
+    bool found = false;
+    bool isMutable = false;
+    for (auto it = scopes_.rbegin(); it != scopes_.rend(); ++it) {
+        auto varIt = it->find(ident.getValue());
+        
+        if (varIt != it->end()) {
+            found = true;
+            isMutable = varIt->second;
+            break;
+        }
+    }
+
+    if (!found) { reportError(ident, "Assignment to undeclared variable"); } 
+    else if (!isMutable) { reportError(ident, "Cannot assign to immutable 'val' variable"); }
+
+    auto nameNode = std::make_unique<IdentifierExpr>(
+        ident.getValue(), ident.getLine(), ident.getColumn()
+    );
 
     ExprPtr value = parseExpression();
     if (!value) {
+        const Token& errTok = peek();
+        value = std::make_unique<ErrorExpr>(errTok.getLine(), errTok.getColumn());
+
         synchronize();
-        return std::make_unique<ErrorStmt>(ident.getLine(), ident.getColumn());
+        return std::make_unique<AssignStmt>(
+            std::move(nameNode), std::move(value), eqTok.getLine(), eqTok.getColumn()
+        );
     }
     
-    const Token* semiTok = consume(TokenType::SEMI, "Expected ';' after assignment");
-    if (!semiTok) {
-        synchronize();
-        return std::make_unique<ErrorStmt>(ident.getLine(), ident.getColumn());
-    }
+    consume(TokenType::SEMI, "Expected ';' after assignment");
 
     return std::make_unique<AssignStmt>(
-        ident.getValue(), std::move(value), semiTok->getLine(), semiTok->getColumn()
+        std::move(nameNode), std::move(value), eqTok.getLine(), eqTok.getColumn()
     );
 }
 
@@ -367,13 +451,11 @@ StmtPtr Parser::parseExpressionStatement() {
         return std::make_unique<ErrorStmt>(startTok.getLine(), startTok.getColumn());
     }
 
-    const Token* semiTok = consume(TokenType::SEMI, "Expected ';' after expression");
-    if (!semiTok) {
-        synchronize();
-        return std::make_unique<ErrorStmt>(startTok.getLine(), startTok.getColumn());
-    }
+    consume(TokenType::SEMI, "Expected ';' after expression");
 
-    return std::make_unique<ExprStmt>(std::move(expr), semiTok->getLine(), semiTok->getColumn());
+    size_t exprLine = expr->getLine();
+    size_t exprCol = expr->getColumn();
+    return std::make_unique<ExprStmt>(std::move(expr), exprLine, exprCol);
 }
 
 
@@ -381,18 +463,20 @@ StmtPtr Parser::parseExpressionStatement() {
 std::unique_ptr<BlockStmt> Parser::parseBlock() {
     const Token& lbrace = advance(); // {
 
+    scopes_.emplace_back();
+
     std::vector<StmtPtr> statements;
     while (!check(TokenType::RBRACE) && !isAtEnd()) {
         size_t startPos = pos_;
         statements.push_back(parseStatement());
         if (pos_ == startPos && !isAtEnd() && !check(TokenType::RBRACE)) { advance(); }
     }
+    
+    scopes_.pop_back();
 
-    const Token* rbrace = consume(TokenType::RBRACE, "Expected '}' after block");
-    size_t endLine = rbrace ? rbrace->getLine() : lbrace.getLine();
-    size_t endCol = rbrace ? rbrace->getColumn() : lbrace.getColumn();
+    consume(TokenType::RBRACE, "Expected '}' after block");
 
-    return std::make_unique<BlockStmt>(std::move(statements), endLine, endCol);
+    return std::make_unique<BlockStmt>(std::move(statements), lbrace.getLine(), lbrace.getColumn());
 }
 
 
@@ -400,15 +484,31 @@ std::unique_ptr<BlockStmt> Parser::parseBlock() {
 StmtPtr Parser::parseIfStatement() {
     const Token& kw = advance(); // if
 
+    ExprPtr cond = nullptr;
     if (!consume(TokenType::LPAREN, "Expected '(' after 'if'")) {
-        synchronize();
-        return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
-    }
+        while (!isAtEnd() && 
+               !check(TokenType::LBRACE) && 
+               !check(TokenType::SEMI) && 
+               !check(TokenType::RBRACE)) { advance(); }
 
-    ExprPtr cond = parseExpression();
-    if (!cond || !consume(TokenType::RPAREN, "Expected ')' after if condition")) {
-        synchronize();
-        return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
+        const Token& errTok = peek();
+        cond = std::make_unique<ErrorExpr>(errTok.getLine(), errTok.getColumn());
+
+    } else {
+        cond = parseExpression();
+        if (!cond || !consume(TokenType::RPAREN, "Expected ')' after if condition")) {
+            while (!isAtEnd() && 
+                   !check(TokenType::RPAREN) && 
+                   !check(TokenType::LBRACE) &&
+                   !check(TokenType::SEMI) && 
+                   !check(TokenType::RBRACE)) { advance(); }
+            
+            const Token& errTok = peek();
+            if (check(TokenType::RPAREN)) { advance(); }
+            if (!cond) {
+                cond = std::make_unique<ErrorExpr>(errTok.getLine(), errTok.getColumn());
+            }
+        }
     }
 
     StmtPtr thenBranch = parseStatement();
@@ -416,11 +516,8 @@ StmtPtr Parser::parseIfStatement() {
 
     if (match(TokenType::ELSE)) { elseBranch = parseStatement(); }
 
-    size_t endLine = elseBranch ? elseBranch->getLine() : (thenBranch ? thenBranch->getLine() : kw.getLine());
-    size_t endCol = elseBranch ? elseBranch->getColumn() : (thenBranch ? thenBranch->getColumn() : kw.getColumn());
-
     return std::make_unique<IfStmt>(
-        std::move(cond), std::move(thenBranch), std::move(elseBranch), endLine, endCol
+        std::move(cond), std::move(thenBranch), std::move(elseBranch), kw.getLine(), kw.getColumn()
     );
 }
 
@@ -440,16 +537,17 @@ StmtPtr Parser::parseWhileStatement() {
         return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
     }
 
+    loopDepth_++;
     StmtPtr body = parseStatement();
-    size_t endLine = body ? body->getLine() : kw.getLine();
-    size_t endCol = body ? body->getColumn() : kw.getColumn();
+    loopDepth_--;
 
-    return std::make_unique<WhileStmt>(std::move(cond), std::move(body), endLine, endCol);
+    return std::make_unique<WhileStmt>(std::move(cond), std::move(body), kw.getLine(), kw.getColumn());
 }
 
 // breakStatement ::= "break" ";"
 StmtPtr Parser::parseBreakStatement() {
     const Token& kw = advance(); // break
+    if (loopDepth_ == 0) { reportError(kw, "'break' statement outside of loop"); }
     
     const Token* semiTok = consume(TokenType::SEMI, "Expected ';' after 'break'");
     if (!semiTok) {
@@ -457,12 +555,13 @@ StmtPtr Parser::parseBreakStatement() {
         return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
     }
 
-    return std::make_unique<BreakStmt>(semiTok->getLine(), semiTok->getColumn());
+    return std::make_unique<BreakStmt>(kw.getLine(), kw.getColumn());
 }
 
 // continueStatement ::= "continue" ";"
 StmtPtr Parser::parseContinueStatement() {
     const Token& kw = advance(); // continue
+    if (loopDepth_ == 0) { reportError(kw, "'continue' statement outside of loop"); }
 
     const Token* semiTok = consume(TokenType::SEMI, "Expected ';' after 'continue'");
     if (!semiTok) {
@@ -470,7 +569,7 @@ StmtPtr Parser::parseContinueStatement() {
         return std::make_unique<ErrorStmt>(kw.getLine(), kw.getColumn());
     }
     
-    return std::make_unique<ContinueStmt>(semiTok->getLine(), semiTok->getColumn());
+    return std::make_unique<ContinueStmt>(kw.getLine(), kw.getColumn());
 }
 
 
@@ -490,10 +589,8 @@ ExprPtr Parser::parseLogicalOrExpression() {
         ExprPtr rhs = parseLogicalAndExpression();
         if (!rhs) { return nullptr; }
         
-        size_t endLine = rhs->getLine();
-        size_t endCol = rhs->getColumn();
         lhs = std::make_unique<BinaryExpr>(
-            opTok.getValue(), std::move(lhs), std::move(rhs), endLine, endCol
+            opTok.getValue(), std::move(lhs), std::move(rhs), opTok.getLine(), opTok.getColumn()
         );
     }
 
@@ -511,10 +608,8 @@ ExprPtr Parser::parseLogicalAndExpression() {
         ExprPtr rhs = parseEqualityExpression();
         if (!rhs) { return nullptr; }
 
-        size_t endLine = rhs->getLine();
-        size_t endCol = rhs->getColumn();
         lhs = std::make_unique<BinaryExpr>(
-            opTok.getValue(), std::move(lhs), std::move(rhs), endLine, endCol
+            opTok.getValue(), std::move(lhs), std::move(rhs), opTok.getLine(), opTok.getColumn()
         );
     }
 
@@ -532,10 +627,8 @@ ExprPtr Parser::parseEqualityExpression() {
         ExprPtr rhs = parseRelationalExpression();
         if (!rhs) { return nullptr; }
         
-        size_t endLine = rhs->getLine();
-        size_t endCol = rhs->getColumn();
         lhs = std::make_unique<BinaryExpr>(
-            opTok.getValue(), std::move(lhs), std::move(rhs), endLine, endCol
+            opTok.getValue(), std::move(lhs), std::move(rhs), opTok.getLine(), opTok.getColumn()
         );
     }
 
@@ -555,10 +648,8 @@ ExprPtr Parser::parseRelationalExpression() {
         ExprPtr rhs = parseAdditiveExpression();
         if (!rhs) { return nullptr; }
         
-        size_t endLine = rhs->getLine();
-        size_t endCol = rhs->getColumn();
         lhs = std::make_unique<BinaryExpr>(
-            opTok.getValue(), std::move(lhs), std::move(rhs), endLine, endCol
+            opTok.getValue(), std::move(lhs), std::move(rhs), opTok.getLine(), opTok.getColumn()
         );
     }
 
@@ -576,10 +667,8 @@ ExprPtr Parser::parseAdditiveExpression() {
         ExprPtr rhs = parseMultiplicativeExpression();
         if (!rhs) { return nullptr; }
 
-        size_t endLine = rhs->getLine();
-        size_t endCol = rhs->getColumn();
         lhs = std::make_unique<BinaryExpr>(
-            opTok.getValue(), std::move(lhs), std::move(rhs), endLine, endCol
+            opTok.getValue(), std::move(lhs), std::move(rhs), opTok.getLine(), opTok.getColumn()
         );
     }
 
@@ -597,10 +686,8 @@ ExprPtr Parser::parseMultiplicativeExpression() {
         ExprPtr rhs = parseUnaryExpression();
         if (!rhs) { return nullptr; }
 
-        size_t endLine = rhs->getLine();
-        size_t endCol = rhs->getColumn();
         lhs = std::make_unique<BinaryExpr>(
-            opTok.getValue(), std::move(lhs), std::move(rhs), endLine, endCol
+            opTok.getValue(), std::move(lhs), std::move(rhs), opTok.getLine(), opTok.getColumn()
         );
     }
 
@@ -614,10 +701,8 @@ ExprPtr Parser::parseUnaryExpression() {
         ExprPtr operand = parseUnaryExpression();
         if (!operand) { return nullptr; }
 
-        size_t endLine = operand->getLine();
-        size_t endCol = operand->getColumn();
         return std::make_unique<UnaryExpr>(
-            opTok.getValue(), std::move(operand), endLine, endCol
+            opTok.getValue(), std::move(operand), opTok.getLine(), opTok.getColumn()
         );
     }
 
@@ -631,7 +716,7 @@ ExprPtr Parser::parseCallExpression() {
     if (!expr) { return nullptr; }
 
     while (check(TokenType::LPAREN)) {
-        advance(); // (
+        const Token& lparen = advance(); // (
         std::vector<ExprPtr> args;
         if (!parseArgumentList(args)) { return nullptr; }
 
@@ -639,12 +724,13 @@ ExprPtr Parser::parseCallExpression() {
         if (!rparen) { return nullptr; }
 
         expr = std::make_unique<CallExpr>(
-            std::move(expr), std::move(args), rparen->getLine(), rparen->getColumn()
+            std::move(expr), std::move(args), lparen.getLine(), lparen.getColumn()
         );
     }
 
     return expr;
 }
+
 
 // argumentList ::= expression { "," expression }
 bool Parser::parseArgumentList(std::vector<ExprPtr>& args) {
@@ -664,6 +750,7 @@ bool Parser::parseArgumentList(std::vector<ExprPtr>& args) {
     
     return true;
 }
+
 
 // primaryExpression ::= INTEGER_LITERAL | IDENT | "true" | "false" | "(" expression ")"
 ExprPtr Parser::parsePrimaryExpression() {
