@@ -1,0 +1,531 @@
+{
+  "line": 1,
+  "column": 1,
+  "kind": "Program",
+  "elems": [
+    {
+      "line": 1,
+      "column": 1,
+      "kind": "ExternDecl",
+      "elems": [
+        {
+          "line": 1,
+          "column": 12,
+          "kind": "Ident",
+          "name": "print_int",
+          "elems": []
+        },
+        {
+          "line": 1,
+          "column": 22,
+          "kind": "Ident",
+          "name": "x",
+          "elems": []
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "column": 1,
+      "kind": "ExternDecl",
+      "elems": [
+        {
+          "line": 2,
+          "column": 12,
+          "kind": "Ident",
+          "name": "println_int",
+          "elems": []
+        },
+        {
+          "line": 2,
+          "column": 24,
+          "kind": "Ident",
+          "name": "x",
+          "elems": []
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "column": 1,
+      "kind": "ExternDecl",
+      "elems": [
+        {
+          "line": 3,
+          "column": 12,
+          "kind": "Ident",
+          "name": "println",
+          "elems": []
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "column": 1,
+      "kind": "FuncDecl",
+      "elems": [
+        {
+          "line": 5,
+          "column": 5,
+          "kind": "Ident",
+          "name": "print_bin_rec",
+          "elems": []
+        },
+        {
+          "line": 5,
+          "column": 19,
+          "kind": "Ident",
+          "name": "n",
+          "elems": []
+        },
+        {
+          "line": 5,
+          "column": 22,
+          "kind": "Block",
+          "elems": [
+            {
+              "line": 6,
+              "column": 5,
+              "kind": "If",
+              "elems": [
+                {
+                  "line": 6,
+                  "column": 11,
+                  "kind": "BinOp",
+                  "op": ">",
+                  "elems": [
+                    {
+                      "line": 6,
+                      "column": 9,
+                      "kind": "Ident",
+                      "name": "n",
+                      "elems": []
+                    },
+                    {
+                      "line": 6,
+                      "column": 13,
+                      "kind": "IntLiteral",
+                      "value": 1,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "line": 6,
+                  "column": 16,
+                  "kind": "Block",
+                  "elems": [
+                    {
+                      "line": 7,
+                      "column": 22,
+                      "kind": "Call",
+                      "elems": [
+                        {
+                          "line": 7,
+                          "column": 9,
+                          "kind": "Ident",
+                          "name": "print_bin_rec",
+                          "elems": []
+                        },
+                        {
+                          "line": 7,
+                          "column": 25,
+                          "kind": "BinOp",
+                          "op": "/",
+                          "elems": [
+                            {
+                              "line": 7,
+                              "column": 23,
+                              "kind": "Ident",
+                              "name": "n",
+                              "elems": []
+                            },
+                            {
+                              "line": 7,
+                              "column": 27,
+                              "kind": "IntLiteral",
+                              "value": 2,
+                              "elems": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 9,
+              "column": 14,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 9,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "print_int",
+                  "elems": []
+                },
+                {
+                  "line": 9,
+                  "column": 17,
+                  "kind": "BinOp",
+                  "op": "-",
+                  "elems": [
+                    {
+                      "line": 9,
+                      "column": 15,
+                      "kind": "Ident",
+                      "name": "n",
+                      "elems": []
+                    },
+                    {
+                      "line": 9,
+                      "column": 27,
+                      "kind": "BinOp",
+                      "op": "*",
+                      "elems": [
+                        {
+                          "line": 9,
+                          "column": 22,
+                          "kind": "BinOp",
+                          "op": "/",
+                          "elems": [
+                            {
+                              "line": 9,
+                              "column": 20,
+                              "kind": "Ident",
+                              "name": "n",
+                              "elems": []
+                            },
+                            {
+                              "line": 9,
+                              "column": 24,
+                              "kind": "IntLiteral",
+                              "value": 2,
+                              "elems": []
+                            }
+                          ]
+                        },
+                        {
+                          "line": 9,
+                          "column": 29,
+                          "kind": "IntLiteral",
+                          "value": 2,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 10,
+              "column": 5,
+              "kind": "Return",
+              "elems": [
+                {
+                  "line": 10,
+                  "column": 12,
+                  "kind": "IntLiteral",
+                  "value": 0,
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "column": 1,
+      "kind": "FuncDecl",
+      "elems": [
+        {
+          "line": 13,
+          "column": 5,
+          "kind": "Ident",
+          "name": "print_binary",
+          "elems": []
+        },
+        {
+          "line": 13,
+          "column": 18,
+          "kind": "Ident",
+          "name": "n",
+          "elems": []
+        },
+        {
+          "line": 13,
+          "column": 21,
+          "kind": "Block",
+          "elems": [
+            {
+              "line": 14,
+              "column": 5,
+              "kind": "If",
+              "elems": [
+                {
+                  "line": 14,
+                  "column": 11,
+                  "kind": "BinOp",
+                  "op": "==",
+                  "elems": [
+                    {
+                      "line": 14,
+                      "column": 9,
+                      "kind": "Ident",
+                      "name": "n",
+                      "elems": []
+                    },
+                    {
+                      "line": 14,
+                      "column": 14,
+                      "kind": "IntLiteral",
+                      "value": 0,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "line": 14,
+                  "column": 17,
+                  "kind": "Block",
+                  "elems": [
+                    {
+                      "line": 15,
+                      "column": 20,
+                      "kind": "Call",
+                      "elems": [
+                        {
+                          "line": 15,
+                          "column": 9,
+                          "kind": "Ident",
+                          "name": "println_int",
+                          "elems": []
+                        },
+                        {
+                          "line": 15,
+                          "column": 21,
+                          "kind": "IntLiteral",
+                          "value": 0,
+                          "elems": []
+                        }
+                      ]
+                    },
+                    {
+                      "line": 16,
+                      "column": 9,
+                      "kind": "Return",
+                      "elems": [
+                        {
+                          "line": 16,
+                          "column": 16,
+                          "kind": "IntLiteral",
+                          "value": 0,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 18,
+              "column": 18,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 18,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "print_bin_rec",
+                  "elems": []
+                },
+                {
+                  "line": 18,
+                  "column": 19,
+                  "kind": "Ident",
+                  "name": "n",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 19,
+              "column": 12,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 19,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "println",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 20,
+              "column": 5,
+              "kind": "Return",
+              "elems": [
+                {
+                  "line": 20,
+                  "column": 12,
+                  "kind": "IntLiteral",
+                  "value": 0,
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 23,
+      "column": 1,
+      "kind": "FuncDecl",
+      "elems": [
+        {
+          "line": 23,
+          "column": 5,
+          "kind": "Ident",
+          "name": "main",
+          "elems": []
+        },
+        {
+          "line": 23,
+          "column": 12,
+          "kind": "Block",
+          "elems": [
+            {
+              "line": 24,
+              "column": 17,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 24,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "print_binary",
+                  "elems": []
+                },
+                {
+                  "line": 24,
+                  "column": 18,
+                  "kind": "IntLiteral",
+                  "value": 0,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 25,
+              "column": 17,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 25,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "print_binary",
+                  "elems": []
+                },
+                {
+                  "line": 25,
+                  "column": 18,
+                  "kind": "IntLiteral",
+                  "value": 1,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 26,
+              "column": 17,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 26,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "print_binary",
+                  "elems": []
+                },
+                {
+                  "line": 26,
+                  "column": 18,
+                  "kind": "IntLiteral",
+                  "value": 13,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 27,
+              "column": 17,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 27,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "print_binary",
+                  "elems": []
+                },
+                {
+                  "line": 27,
+                  "column": 18,
+                  "kind": "IntLiteral",
+                  "value": 42,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 28,
+              "column": 17,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 28,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "print_binary",
+                  "elems": []
+                },
+                {
+                  "line": 28,
+                  "column": 18,
+                  "kind": "IntLiteral",
+                  "value": 255,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 29,
+              "column": 5,
+              "kind": "Return",
+              "elems": [
+                {
+                  "line": 29,
+                  "column": 12,
+                  "kind": "IntLiteral",
+                  "value": 0,
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

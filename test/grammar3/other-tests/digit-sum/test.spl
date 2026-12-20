@@ -1,0 +1,22 @@
+extern def println_int(x);
+
+def digit_sum(n) {
+    var x = n;
+    if (x < 0) {
+        x = -x;
+    }
+    var sum = 0;
+    while (x > 0) {
+        sum = sum + (x - (x / 10) * 10);
+        x = x / 10;
+    }
+    return sum;
+}
+
+def main() {
+    println_int(digit_sum(0));
+    println_int(digit_sum(12345));
+    println_int(digit_sum(999999));
+    println_int(digit_sum(-407));
+    return 0;
+}
