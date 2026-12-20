@@ -1,0 +1,25 @@
+extern def println_int(x);
+
+def reverse_num(n) {
+    var x = n;
+    var sign = 1;
+    if (x < 0) {
+        sign = -1;
+        x = -x;
+    }
+    var res = 0;
+    while (x > 0) {
+        val digit = x - (x / 10) * 10;
+        res = res * 10 + digit;
+        x = x / 10;
+    }
+    return res * sign;
+}
+
+def main() {
+    println_int(reverse_num(12345));
+    println_int(reverse_num(1200));
+    println_int(reverse_num(0));
+    println_int(reverse_num(-987));
+    return 0;
+}
