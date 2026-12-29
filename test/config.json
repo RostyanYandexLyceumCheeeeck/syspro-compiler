@@ -20,14 +20,14 @@
       ]
     },
     "llvm": {
-      "cmd": ["{root}/build/splc", "-g", "{grammar}", "-o", "{llvm_out}", "{input}"],
+      "cmd": ["{root}/src/codeGenerator/run_codegen.sh", "{root}", "{grammar}", "{ast_out}", "{llvm_out}", "{input}"],
       "out": "{llvm_out}",
       "preprocess": [
         {"type": "llvm"}
       ]
     },
     "compiler": {
-      "cmd": ["{root}/build/splc", "-g", "{grammar}", "-o", "{exe}", "{input}"]
+      "cmd": ["{root}/src/run_compiler.sh", "{root}", "{grammar}", "{exe}", "{input}"]
     },
     "run": {
       "cmd": ["{exe}"],

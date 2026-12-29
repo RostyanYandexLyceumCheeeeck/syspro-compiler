@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/meta.schema.json",
+  "grammar": [
+    "3"
+  ],
+  "stages": [
+    "lexer",
+    "parser",
+    "llvm",
+    "compiler"
+  ],
+  "exit": {
+    "lexer": 0,
+    "parser": "nonzero",
+    "llvm": "nonzero",
+    "compiler": "nonzero"
+  }
+}

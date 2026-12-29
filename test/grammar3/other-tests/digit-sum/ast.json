@@ -1,0 +1,515 @@
+{
+  "line": 1,
+  "column": 1,
+  "kind": "Program",
+  "elems": [
+    {
+      "line": 1,
+      "column": 1,
+      "kind": "ExternDecl",
+      "elems": [
+        {
+          "line": 1,
+          "column": 12,
+          "kind": "Ident",
+          "name": "println_int",
+          "elems": []
+        },
+        {
+          "line": 1,
+          "column": 24,
+          "kind": "Ident",
+          "name": "x",
+          "elems": []
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "column": 1,
+      "kind": "FuncDecl",
+      "elems": [
+        {
+          "line": 3,
+          "column": 5,
+          "kind": "Ident",
+          "name": "digit_sum",
+          "elems": []
+        },
+        {
+          "line": 3,
+          "column": 15,
+          "kind": "Ident",
+          "name": "n",
+          "elems": []
+        },
+        {
+          "line": 3,
+          "column": 18,
+          "kind": "Block",
+          "elems": [
+            {
+              "line": 4,
+              "column": 5,
+              "kind": "Declare",
+              "mut": "var",
+              "elems": [
+                {
+                  "line": 4,
+                  "column": 9,
+                  "kind": "Ident",
+                  "name": "x",
+                  "elems": []
+                },
+                {
+                  "line": 4,
+                  "column": 13,
+                  "kind": "Ident",
+                  "name": "n",
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 5,
+              "column": 5,
+              "kind": "If",
+              "elems": [
+                {
+                  "line": 5,
+                  "column": 11,
+                  "kind": "BinOp",
+                  "op": "<",
+                  "elems": [
+                    {
+                      "line": 5,
+                      "column": 9,
+                      "kind": "Ident",
+                      "name": "x",
+                      "elems": []
+                    },
+                    {
+                      "line": 5,
+                      "column": 13,
+                      "kind": "IntLiteral",
+                      "value": 0,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "line": 5,
+                  "column": 16,
+                  "kind": "Block",
+                  "elems": [
+                    {
+                      "line": 6,
+                      "column": 11,
+                      "kind": "Assign",
+                      "elems": [
+                        {
+                          "line": 6,
+                          "column": 9,
+                          "kind": "Ident",
+                          "name": "x",
+                          "elems": []
+                        },
+                        {
+                          "line": 6,
+                          "column": 13,
+                          "kind": "Unary",
+                          "op": "-",
+                          "elems": [
+                            {
+                              "line": 6,
+                              "column": 14,
+                              "kind": "Ident",
+                              "name": "x",
+                              "elems": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 8,
+              "column": 5,
+              "kind": "Declare",
+              "mut": "var",
+              "elems": [
+                {
+                  "line": 8,
+                  "column": 9,
+                  "kind": "Ident",
+                  "name": "sum",
+                  "elems": []
+                },
+                {
+                  "line": 8,
+                  "column": 15,
+                  "kind": "IntLiteral",
+                  "value": 0,
+                  "elems": []
+                }
+              ]
+            },
+            {
+              "line": 9,
+              "column": 5,
+              "kind": "While",
+              "elems": [
+                {
+                  "line": 9,
+                  "column": 14,
+                  "kind": "BinOp",
+                  "op": ">",
+                  "elems": [
+                    {
+                      "line": 9,
+                      "column": 12,
+                      "kind": "Ident",
+                      "name": "x",
+                      "elems": []
+                    },
+                    {
+                      "line": 9,
+                      "column": 16,
+                      "kind": "IntLiteral",
+                      "value": 0,
+                      "elems": []
+                    }
+                  ]
+                },
+                {
+                  "line": 9,
+                  "column": 19,
+                  "kind": "Block",
+                  "elems": [
+                    {
+                      "line": 10,
+                      "column": 13,
+                      "kind": "Assign",
+                      "elems": [
+                        {
+                          "line": 10,
+                          "column": 9,
+                          "kind": "Ident",
+                          "name": "sum",
+                          "elems": []
+                        },
+                        {
+                          "line": 10,
+                          "column": 19,
+                          "kind": "BinOp",
+                          "op": "+",
+                          "elems": [
+                            {
+                              "line": 10,
+                              "column": 15,
+                              "kind": "Ident",
+                              "name": "sum",
+                              "elems": []
+                            },
+                            {
+                              "line": 10,
+                              "column": 24,
+                              "kind": "BinOp",
+                              "op": "-",
+                              "elems": [
+                                {
+                                  "line": 10,
+                                  "column": 22,
+                                  "kind": "Ident",
+                                  "name": "x",
+                                  "elems": []
+                                },
+                                {
+                                  "line": 10,
+                                  "column": 35,
+                                  "kind": "BinOp",
+                                  "op": "*",
+                                  "elems": [
+                                    {
+                                      "line": 10,
+                                      "column": 29,
+                                      "kind": "BinOp",
+                                      "op": "/",
+                                      "elems": [
+                                        {
+                                          "line": 10,
+                                          "column": 27,
+                                          "kind": "Ident",
+                                          "name": "x",
+                                          "elems": []
+                                        },
+                                        {
+                                          "line": 10,
+                                          "column": 31,
+                                          "kind": "IntLiteral",
+                                          "value": 10,
+                                          "elems": []
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "line": 10,
+                                      "column": 37,
+                                      "kind": "IntLiteral",
+                                      "value": 10,
+                                      "elems": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "line": 11,
+                      "column": 11,
+                      "kind": "Assign",
+                      "elems": [
+                        {
+                          "line": 11,
+                          "column": 9,
+                          "kind": "Ident",
+                          "name": "x",
+                          "elems": []
+                        },
+                        {
+                          "line": 11,
+                          "column": 15,
+                          "kind": "BinOp",
+                          "op": "/",
+                          "elems": [
+                            {
+                              "line": 11,
+                              "column": 13,
+                              "kind": "Ident",
+                              "name": "x",
+                              "elems": []
+                            },
+                            {
+                              "line": 11,
+                              "column": 17,
+                              "kind": "IntLiteral",
+                              "value": 10,
+                              "elems": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 13,
+              "column": 5,
+              "kind": "Return",
+              "elems": [
+                {
+                  "line": 13,
+                  "column": 12,
+                  "kind": "Ident",
+                  "name": "sum",
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "column": 1,
+      "kind": "FuncDecl",
+      "elems": [
+        {
+          "line": 16,
+          "column": 5,
+          "kind": "Ident",
+          "name": "main",
+          "elems": []
+        },
+        {
+          "line": 16,
+          "column": 12,
+          "kind": "Block",
+          "elems": [
+            {
+              "line": 17,
+              "column": 16,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 17,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "println_int",
+                  "elems": []
+                },
+                {
+                  "line": 17,
+                  "column": 26,
+                  "kind": "Call",
+                  "elems": [
+                    {
+                      "line": 17,
+                      "column": 17,
+                      "kind": "Ident",
+                      "name": "digit_sum",
+                      "elems": []
+                    },
+                    {
+                      "line": 17,
+                      "column": 27,
+                      "kind": "IntLiteral",
+                      "value": 0,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 18,
+              "column": 16,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 18,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "println_int",
+                  "elems": []
+                },
+                {
+                  "line": 18,
+                  "column": 26,
+                  "kind": "Call",
+                  "elems": [
+                    {
+                      "line": 18,
+                      "column": 17,
+                      "kind": "Ident",
+                      "name": "digit_sum",
+                      "elems": []
+                    },
+                    {
+                      "line": 18,
+                      "column": 27,
+                      "kind": "IntLiteral",
+                      "value": 12345,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 19,
+              "column": 16,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 19,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "println_int",
+                  "elems": []
+                },
+                {
+                  "line": 19,
+                  "column": 26,
+                  "kind": "Call",
+                  "elems": [
+                    {
+                      "line": 19,
+                      "column": 17,
+                      "kind": "Ident",
+                      "name": "digit_sum",
+                      "elems": []
+                    },
+                    {
+                      "line": 19,
+                      "column": 27,
+                      "kind": "IntLiteral",
+                      "value": 999999,
+                      "elems": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 20,
+              "column": 16,
+              "kind": "Call",
+              "elems": [
+                {
+                  "line": 20,
+                  "column": 5,
+                  "kind": "Ident",
+                  "name": "println_int",
+                  "elems": []
+                },
+                {
+                  "line": 20,
+                  "column": 26,
+                  "kind": "Call",
+                  "elems": [
+                    {
+                      "line": 20,
+                      "column": 17,
+                      "kind": "Ident",
+                      "name": "digit_sum",
+                      "elems": []
+                    },
+                    {
+                      "line": 20,
+                      "column": 27,
+                      "kind": "Unary",
+                      "op": "-",
+                      "elems": [
+                        {
+                          "line": 20,
+                          "column": 28,
+                          "kind": "IntLiteral",
+                          "value": 407,
+                          "elems": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "line": 21,
+              "column": 5,
+              "kind": "Return",
+              "elems": [
+                {
+                  "line": 21,
+                  "column": 12,
+                  "kind": "IntLiteral",
+                  "value": 0,
+                  "elems": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

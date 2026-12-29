@@ -1,8 +1,13 @@
 name: tests
 
+env:
+  GRAMAR_LEXER: 5
+  GRAMAR_PARSER: 3
+  GRAMAR_LLVM: 3
+
 on:
   push:
-    branches: [main, lexer]
+    branches: [main, lexer, parser, codegen]
   pull_request:
 
 jobs:
@@ -26,17 +31,31 @@ jobs:
       - name: Install test harness dependency
         run: pip install pytest
 
+      - name: Install LLVM and Clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm clang
+
       - name: Build your compiler
         run: |
           cmake -S src -B build
           cmake --build build
 
       - name: Run tests for grammar Lexer ${{ matrix.grammar }}
+        if: matrix.grammar <= fromJSON(env.GRAMAR_LEXER)
         run: python3 test/run_tests.py test --stage lexer --grammar ${{ matrix.grammar }} --no-build
 
       - name: Run tests for grammar Parser ${{ matrix.grammar }}
-        if: matrix.grammar <= 3
+        if: matrix.grammar <= fromJSON(env.GRAMAR_PARSER)
         run: python3 test/run_tests.py test --stage parser --grammar ${{ matrix.grammar }} --no-build
 
-      # - name: Run tests for grammar ${{ matrix.grammar }}
-      #   run: python3 test/run_tests.py test --grammar ${{ matrix.grammar }} --no-build
+      - name: Run tests for grammar LLVM ${{ matrix.grammar }}
+        if: matrix.grammar <= fromJSON(env.GRAMAR_LLVM)
+        run: python3 test/run_tests.py test --stage llvm --grammar ${{ matrix.grammar }} --no-build
+
+      - name: Run tests for grammar ${{ matrix.grammar }}
+        if: >-
+          matrix.grammar <= fromJSON(env.GRAMAR_LEXER) && 
+          matrix.grammar <= fromJSON(env.GRAMAR_PARSER) && 
+          matrix.grammar <= fromJSON(env.GRAMAR_LLVM)
+        run: python3 test/run_tests.py test --grammar ${{ matrix.grammar }} --no-build

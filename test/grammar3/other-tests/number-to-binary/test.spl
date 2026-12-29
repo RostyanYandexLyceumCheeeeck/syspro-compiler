@@ -1,0 +1,30 @@
+extern def print_int(x);
+extern def println_int(x);
+extern def println();
+
+def print_bin_rec(n) {
+    if (n > 1) {
+        print_bin_rec(n / 2);
+    }
+    print_int(n - (n / 2) * 2);
+    return 0;
+}
+
+def print_binary(n) {
+    if (n == 0) {
+        println_int(0);
+        return 0;
+    }
+    print_bin_rec(n);
+    println();
+    return 0;
+}
+
+def main() {
+    print_binary(0);
+    print_binary(1);
+    print_binary(13);
+    print_binary(42);
+    print_binary(255);
+    return 0;
+}

@@ -7,7 +7,7 @@ cmake -S src/parser -B build_parser
 cmake --build build_parser
 ```
 
-2) запустите лексер:
+2) запустите парсер:
 ```bash
 ./build/bin/parser path/to/file_tokens.json
 ```

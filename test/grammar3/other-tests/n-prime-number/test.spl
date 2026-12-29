@@ -1,0 +1,39 @@
+extern def println_int(x);
+
+def mod(a, b) {
+    return a - (a / b) * b;
+}
+
+def is_prime(n) {
+    if (n < 2) {
+        return 0;
+    }
+    var d = 2;
+    while (d * d <= n) {
+        if (mod(n, d) == 0) {
+            return 0;
+        }
+        d = d + 1;
+    }
+    return 1;
+}
+
+def nth_prime(n) {
+    var count = 0;
+    var candidate = 1;
+    while (count < n) {
+        candidate = candidate + 1;
+        if (is_prime(candidate)) {
+            count = count + 1;
+        }
+    }
+    return candidate;
+}
+
+def main() {
+    println_int(nth_prime(1));
+    println_int(nth_prime(10));
+    println_int(nth_prime(25));
+    println_int(nth_prime(100));
+    return 0;
+}

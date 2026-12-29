@@ -164,6 +164,10 @@ std::unique_ptr<Program> Parser::parseProgram() {
             reportError(peek(), "Unexpected '}' at top level");
             advance();
         
+        } else if (grammar_ >= "3") {
+            reportError(peek(), "Top-level statements are not allowed in grammar 3+");
+            synchronize();
+
         } else {
             body.push_back(parseStatement());
         }

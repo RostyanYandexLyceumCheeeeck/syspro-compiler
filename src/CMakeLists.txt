@@ -7,6 +7,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 option(BUILD_LEXER "Build lexer executable" ON)
 option(BUILD_PARSER "Build parser executable" ON)
+option(BUILD_CODEGEN "Build code generator executable" ON)
 
 
 include(FetchContent)
@@ -34,4 +35,8 @@ endif()
 
 if(BUILD_PARSER AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/parser/CMakeLists.txt")
     add_subdirectory(parser)
+endif()
+
+if(BUILD_CODEGEN AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/codeGenerator/CMakeLists.txt")
+    add_subdirectory(codeGenerator)
 endif()
