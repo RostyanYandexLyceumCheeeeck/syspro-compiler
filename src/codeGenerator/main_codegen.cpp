@@ -16,7 +16,7 @@ int main(int argc, char* argv[]) {
         return -301;
     }
 
-    CodeGen codegen;
+    CodeGen codegen(args.grammar);
     std::string ir = codegen.generate(*ast);
     if (codegen.hasError()) {
         return -303;

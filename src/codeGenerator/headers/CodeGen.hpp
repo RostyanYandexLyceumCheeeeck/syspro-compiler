@@ -19,6 +19,7 @@ class CodeGen {
         std::string endLabel;
     };
 
+    std::string grammar_;
     std::string moduleIr_;
     std::string funcAllocas_;
     std::string funcBody_;
@@ -73,6 +74,7 @@ class CodeGen {
     std::string toBoolI1(const std::string& i64Val);
 
 public:
+    explicit CodeGen(std::string grammar = "1");
     static std::unique_ptr<Program> loadAstFromJson(const std::string& filePath);
     std::string generate(const Program& program);
     bool hasError() const { return hasError_; }

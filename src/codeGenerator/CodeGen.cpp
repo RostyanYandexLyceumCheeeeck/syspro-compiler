@@ -120,6 +120,8 @@ StmtPtr stmtFromJson(const nlohmann::json& j) {
 
 } // namespace
 
+CodeGen::CodeGen(std::string grammar): grammar_(std::move(grammar)) {}
+
 std::unique_ptr<Program> CodeGen::loadAstFromJson(const std::string& filePath) {
     std::ifstream file(filePath);
     if (!file.is_open()) { return nullptr; }
@@ -263,28 +265,41 @@ std::string CodeGen::generate(const Program& program) {
 
     collectFunctions(program);
 
+    bool hasMain = false;
     std::vector<const Statement*> topLevelStmts;
 
     for (const auto& node : program.getBody()) {
         if (const auto* ext = dynamic_cast<const ExternDecl*>(node.get())) {
             genExternDecl(ext);
-        
+
         } else if (const auto* fn = dynamic_cast<const FuncDecl*>(node.get())) {
+            if (fn->getName() == "main") { hasMain = true; }
             genFuncDecl(fn);
-        
+
         } else if (const auto* stmt = dynamic_cast<const Statement*>(node.get())) {
-            topLevelStmts.push_back(stmt);
-        
+            if (grammar_ >= "3") {
+                reportError(stmt, "Top-level statements are not allowed in grammar 3");
+            } else {
+                topLevelStmts.push_back(stmt);
+            }
+
         } else {
             reportError(node.get(), "Unsupported top-level AST node");
         }
     }
 
-    if (!topLevelStmts.empty()) { genTopLevelMain(topLevelStmts, program); }
+    if (grammar_ >= "3") {
+        if (!hasMain) {
+            reportError(&program, "A 'main' function must be explicitly defined");
+        }
+    } else if (!topLevelStmts.empty()) {
+        genTopLevelMain(topLevelStmts, program);
+    } else if (!hasMain) {
+        reportError(&program, "Program must contain at least one statement");
+    }
 
     return moduleIr_;
 }
-
 void CodeGen::genExternDecl(const ExternDecl* decl) {
     moduleIr_ += "declare i64 @" + decl->getName() + "(";
     for (size_t i = 0; i < decl->getParams().size(); ++i) {
